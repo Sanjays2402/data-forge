@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Forge — CSV/JSON explorer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
+</head>
+<body>
+<header>
+  <div class="brand">🔢 <strong>Data Forge</strong></div>
+  <div class="spacer"></div>
+  <button id="upload-btn" class="btn">Upload file</button>
+  <button id="sample-btn" class="btn ghost">Load sample</button>
+  <input id="file-input" type="file" accept=".csv,.json,.tsv" hidden>
+</header>
+<main id="main">
+  <div id="empty-state" class="empty-state">
+    <div class="big-icon">📊</div>
+    <h2>Drop a file, or paste data</h2>
+    <p>Supports CSV, TSV, JSON (array of objects).</p>
+    <div class="drop-options">
+      <button class="btn primary" id="upload-btn-2">Upload file</button>
+      <button class="btn" id="paste-btn">Paste data</button>
+      <button class="btn ghost" id="sample-btn-2">Sample dataset</button>
+    </div>
+    <textarea id="paste-input" class="paste-input hidden" placeholder="Paste CSV or JSON here, then click 'Parse'…"></textarea>
+    <button id="parse-btn" class="btn primary hidden">Parse</button>
+  </div>
+
+  <div id="workspace" class="workspace hidden">
+    <aside class="sidebar">
+      <div class="stats">
+        <div class="stat"><span class="val" id="stat-rows">0</span><span class="lbl">rows</span></div>
+        <div class="stat"><span class="val" id="stat-cols">0</span><span class="lbl">cols</span></div>
+        <div class="stat"><span class="val" id="stat-filtered">0</span><span class="lbl">filtered</span></div>
+      </div>
+      <h3>Filter</h3>
+      <input id="filter-input" placeholder="Search across all columns…">
+      <h3>Column filters</h3>
+      <div id="col-filters" class="col-filters"></div>
+      <h3>Actions</h3>
+      <div class="actions">
+        <button id="chart-btn" class="btn">📊 Chart</button>
+        <button id="export-csv" class="btn">Export CSV</button>
+        <button id="export-json" class="btn">Export JSON</button>
+        <button id="close-btn" class="btn ghost">Close</button>
+      </div>
+    </aside>
+    <div class="table-wrap">
+      <div id="chart-container" class="chart-container hidden">
+        <canvas id="chart"></canvas>
+        <div class="chart-controls">
+          <label>X:</label><select id="chart-x"></select>
+          <label>Y:</label><select id="chart-y"></select>
+          <label>Type:</label>
+          <select id="chart-type">
+            <option value="bar">Bar</option>
+            <option value="line">Line</option>
+            <option value="scatter">Scatter</option>
+          </select>
+          <button id="chart-close" class="btn-icon">×</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="table"></table>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
