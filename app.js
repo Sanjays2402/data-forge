@@ -58,8 +58,9 @@ function parse(text){
       const o = {};
       cols.forEach((c,i) => {
         const v = r[i] ?? '';
-        // auto-coerce numbers
-        if(v !== '' && !isNaN(v) && !isNaN(parseFloat(v))) o[c] = parseFloat(v);
+        // Preserve formatting and identifiers that exceed the safe integer range.
+        const n = Number(v);
+        if(Number.isFinite(n) && String(n) === v && (!Number.isInteger(n) || Number.isSafeInteger(n))) o[c] = n;
         else if(v === 'true') o[c] = true;
         else if(v === 'false') o[c] = false;
         else if(v === '' || v === 'null') o[c] = null;
