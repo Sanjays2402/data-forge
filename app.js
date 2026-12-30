@@ -38,6 +38,14 @@ function detectFormat(text){
   return 'csv';
 }
 
+function toNum(v){
+  if(typeof v === 'number') return v;
+  if(typeof v !== 'string' || v.trim() === '') return NaN;
+  const n = Number(v);
+  // Distinct long IDs can round to the same number.
+  return Number.isFinite(n) && (!Number.isInteger(n) || Number.isSafeInteger(n)) ? n : NaN;
+}
+
 function parse(text){
   const fmt = detectFormat(text);
   if(fmt === 'json'){
@@ -58,9 +66,9 @@ function parse(text){
       const o = {};
       cols.forEach((c,i) => {
         const v = r[i] ?? '';
-        // Preserve formatting and identifiers that exceed the safe integer range.
-        const n = Number(v);
-        if(Number.isFinite(n) && String(n) === v && (!Number.isInteger(n) || Number.isSafeInteger(n))) o[c] = n;
+        // Preserve the original spelling for display and export.
+        const n = toNum(v);
+        if(Number.isFinite(n) && String(n) === v) o[c] = n;
         else if(v === 'true') o[c] = true;
         else if(v === 'false') o[c] = false;
         else if(v === '' || v === 'null') o[c] = null;
@@ -161,16 +169,15 @@ function applyFilters(){
     for(const c of cols){
       const f = colFilters[c]; if(!f || !f.val) continue;
       const v = r[c]; const fv = f.val;
-      const num = parseFloat(fv);
-      const isNum = typeof v === 'number' && !isNaN(num);
+      const n = toNum(v), num = toNum(fv);
       switch(f.op){
         case 'contains': if(!String(v??'').toLowerCase().includes(fv.toLowerCase())) return false; break;
-        case '=': if(String(v) !== fv && v !== num) return false; break;
-        case '!=': if(String(v) === fv || v === num) return false; break;
-        case '>': if(!(isNum && v > num)) return false; break;
-        case '<': if(!(isNum && v < num)) return false; break;
-        case '>=': if(!(isNum && v >= num)) return false; break;
-        case '<=': if(!(isNum && v <= num)) return false; break;
+        case '=': if(String(v) !== fv && n !== num) return false; break;
+        case '!=': if(String(v) === fv || n === num) return false; break;
+        case '>': if(!(n > num)) return false; break;
+        case '<': if(!(n < num)) return false; break;
+        case '>=': if(!(n >= num)) return false; break;
+        case '<=': if(!(n <= num)) return false; break;
       }
     }
     return true;
@@ -181,7 +188,8 @@ function applyFilters(){
       if(av == null && bv == null) return 0;
       if(av == null) return 1;
       if(bv == null) return -1;
-      if(typeof av === 'number' && typeof bv === 'number') return (av - bv) * sortDir;
+      const an = toNum(av), bn = toNum(bv);
+      if(Number.isFinite(an) && Number.isFinite(bn)) return (an - bn) * sortDir;
       return String(av).localeCompare(String(bv)) * sortDir;
     });
   }
