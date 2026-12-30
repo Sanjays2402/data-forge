@@ -71,17 +71,22 @@ function parse(text){
 }
 
 function loadFile(text){
+  const prevData = data, prevCols = cols;
   try{
     parse(text);
+    if(!cols || !cols.length || !data.length) throw new Error('This file has no rows');
     colFilters = {};
     sortBy = null;
+    $('filter-input').value = '';
     $('empty-state').classList.add('hidden');
     $('workspace').classList.remove('hidden');
     renderColFilters();
     applyFilters();
     render();
   }catch(e){
-    alert('Failed to parse: ' + e.message);
+    data = prevData;
+    cols = prevCols;
+    alert(e.message === 'This file has no rows' ? e.message : 'Failed to parse: ' + e.message);
   }
 }
 
