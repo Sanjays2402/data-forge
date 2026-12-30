@@ -23,6 +23,19 @@ test('reads TSV and JSON', () => {
   assert.deepEqual(app.rows(), [{ a: 1, b: null }, { a: null, b: true }]);
 });
 
+test('keeps formatted values and distinct long IDs when reading CSV or TSV', () => {
+  const app = loadApp();
+  const csv = 'zip,id,price,count\n00501,9007199254740992,9.50,2\n02108,9007199254740993,10.00,3';
+  for (const input of [csv, csv.replaceAll(',', '\t')]) {
+    app.load(input);
+    assert.equal(app.csv(), csv);
+    app.filter('id', '=', '9007199254740993');
+    assert.deepEqual(app.rows(), [
+      { zip: '02108', id: '9007199254740993', price: '10.00', count: 3 },
+    ]);
+  }
+});
+
 test('sorts prices as numbers', () => {
   const app = loadApp();
   app.load(PRICES);
