@@ -219,9 +219,9 @@ function toCSV(rows){
   const esc = v => {
     if(v == null) return '';
     const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
   };
-  return cols.join(',') + '\n' + rows.map(r => cols.map(c => esc(r[c])).join(',')).join('\n');
+  return cols.map(esc).join(',') + '\n' + rows.map(r => cols.map(c => esc(r[c])).join(',')).join('\n');
 }
 function download(name, content, type){
   const b = new Blob([content], {type});
