@@ -9,16 +9,18 @@ A CSV, TSV and JSON explorer that runs entirely in the browser: plain HTML, CSS 
 There is nothing to install or build. Open `index.html` in a browser.
 
 ```bash
-node --check app.js   # syntax check
+node --check app.js
+node --test tests/*.test.mjs
 ```
 
-There is no automated test suite yet. Try the change in a browser with a small file that shows the bug, and also load the sample data to check that filters, sorting, charts and export still work. Put the contents of your test file in the pull request.
+`tests/load-app.mjs` runs `app.js` in Node without a browser. For changes people can see, also try them in a browser: load the sample data and check that filters, sorting, charts and export still work.
 
 ## Where things are
 
 - `app.js`: parsing, filters, sorting, charts and export
 - `index.html`: the page
 - `style.css`: the styles
+- `tests/`: the tests
 
 ## Rules for this project
 

@@ -53,14 +53,16 @@ function parse(text){
     const arr = Array.isArray(obj) ? obj : [obj];
     const colSet = new Set();
     arr.forEach(o => Object.keys(o||{}).forEach(k => colSet.add(k)));
+    if(!colSet.size) throw new Error('This file has no rows.');
     cols = [...colSet];
     data = arr.map(o => {
       const r = {};
-      cols.forEach(c => r[c] = o[c] ?? null);
+      cols.forEach(c => r[c] = o?.[c] ?? null);
       return r;
     });
   } else {
     const rows = parseDelim(text, fmt === 'tsv' ? '\t' : ',').filter(r => r.some(x => x !== ''));
+    if(!rows.length) throw new Error('This file has no rows.');
     cols = rows[0];
     data = rows.slice(1).map(r => {
       const o = {};
@@ -83,6 +85,7 @@ function loadFile(text){
   try{
     parse(text);
     colFilters = {};
+    $('filter-input').value = '';
     sortBy = null;
     $('empty-state').classList.add('hidden');
     $('workspace').classList.remove('hidden');
@@ -228,9 +231,9 @@ function toCSV(rows){
   const esc = v => {
     if(v == null) return '';
     const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
   };
-  return cols.join(',') + '\n' + rows.map(r => cols.map(c => esc(r[c])).join(',')).join('\n');
+  return cols.map(esc).join(',') + '\n' + rows.map(r => cols.map(c => esc(r[c])).join(',')).join('\n');
 }
 function download(name, content, type){
   const b = new Blob([content], {type});
