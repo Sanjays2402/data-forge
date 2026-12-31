@@ -23,9 +23,10 @@ export function loadApp() {
   vm.runInContext(source, context);
   const run = (code) => vm.runInContext(code, context);
   return {
-    load(text) {
+    load(text, filename) {
       context.input = text;
-      run('loadFile(input)');
+      context.filename = filename;
+      run('loadFile(input, filename)');
     },
     search(text) {
       elements['filter-input'].value = text;

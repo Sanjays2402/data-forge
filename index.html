@@ -12,19 +12,19 @@
   <div class="spacer"></div>
   <button id="upload-btn" class="btn">Upload file</button>
   <button id="sample-btn" class="btn ghost">Load sample</button>
-  <input id="file-input" type="file" accept=".csv,.json,.tsv" hidden>
+  <input id="file-input" type="file" accept=".csv,.json,.tsv,.jsonl,.ndjson" hidden>
 </header>
 <main id="main">
   <div id="empty-state" class="empty-state">
     <div class="big-icon">📊</div>
     <h2>Drop a file, or paste data</h2>
-    <p>Supports CSV, TSV, JSON (array of objects).</p>
+    <p>Supports CSV, TSV, JSON (array of objects), and JSON Lines.</p>
     <div class="drop-options">
       <button class="btn primary" id="upload-btn-2">Upload file</button>
       <button class="btn" id="paste-btn">Paste data</button>
       <button class="btn ghost" id="sample-btn-2">Sample dataset</button>
     </div>
-    <textarea id="paste-input" class="paste-input hidden" placeholder="Paste CSV or JSON here, then click 'Parse'…"></textarea>
+    <textarea id="paste-input" class="paste-input hidden" placeholder="Paste CSV, JSON or JSON Lines here, then click 'Parse'…"></textarea>
     <button id="parse-btn" class="btn primary hidden">Parse</button>
   </div>
 

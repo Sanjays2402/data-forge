@@ -1,16 +1,16 @@
 # 🔢 Data Forge
 
-CSV / TSV / JSON explorer with filtering, sorting, and charts. Drag & drop a file, explore instantly.
+CSV / TSV / JSON / JSON Lines explorer with filtering, sorting, and charts. Drag & drop a file, explore instantly.
 
 ## Features
-- **Smart parser** — CSV (with quoted fields), TSV, and JSON array-of-objects
+- **Smart parser** — CSV (with quoted fields), TSV, JSON array-of-objects, and JSON Lines (.jsonl / .ndjson)
 - **Type coercion** — auto-detects numbers, booleans, nulls
 - **Global + per-column filters** — `=`, `≠`, `>`, `<`, `≥`, `≤`, `contains`
 - **Sortable columns** — click headers
 - **Charts** — bar, line, scatter (Canvas-rendered, no Chart.js)
 - **Export** — CSV or JSON of filtered results
 - **Drag & drop** file upload
-- **Paste mode** — paste CSV/JSON directly
+- **Paste mode** — paste CSV/JSON/JSON Lines directly
 - **Sample dataset** included
 - Zero dependencies
 
