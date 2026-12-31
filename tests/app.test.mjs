@@ -15,6 +15,18 @@ test('reads quoted fields with commas, quotes and line breaks', () => {
   ]);
 });
 
+test('chooses a delimiter from the first record outside quotes', () => {
+  const app = loadApp();
+  app.load('\r\nname\tcity\r\nSmith, John\tSeattle, WA');
+  assert.deepEqual(app.rows(), [{ name: 'Smith, John', city: 'Seattle, WA' }]);
+  app.load('"first, last"\tage\nLee, Sam\t30');
+  assert.deepEqual(app.rows(), [{ 'first, last': 'Lee, Sam', age: 30 }]);
+  app.load('"one\t""two""\tthree",note\n1,"a\tb"');
+  assert.deepEqual(app.rows(), [{ 'one\t"two"\tthree': 1, note: 'a\tb' }]);
+  app.load('note\nleft\tright');
+  assert.deepEqual(app.rows(), [{ note: 'left\tright' }]);
+});
+
 test('reads TSV and JSON', () => {
   const app = loadApp();
   app.load('a\tb\n1\tx');
