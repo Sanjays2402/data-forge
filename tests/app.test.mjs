@@ -23,6 +23,48 @@ test('reads TSV and JSON', () => {
   assert.deepEqual(app.rows(), [{ a: 1, b: null }, { a: null, b: true }]);
 });
 
+test('reads JSON Lines with heterogeneous keys and missing values', () => {
+  const app = loadApp();
+  app.load('{"name":"Alice","age":30}\n{"name":"Bob","city":"Portland"}');
+  assert.deepEqual(app.rows(), [
+    { name: 'Alice', age: 30, city: null },
+    { name: 'Bob', age: null, city: 'Portland' },
+  ]);
+  app.search('Portland');
+  assert.equal(app.csv(), 'name,age,city\nBob,,Portland');
+});
+
+test('ignores blank JSON Lines including CRLF and keeps a single pretty JSON document', () => {
+  const app = loadApp();
+  app.load('\r\n{"a":2}\r\n  \r\n{"a":1}\r\n');
+  app.sort('a');
+  assert.deepEqual(app.rows(), [{ a: 1 }, { a: 2 }]);
+  app.load('{\n  "a": 3,\n  "note": "one object"\n}');
+  assert.deepEqual(app.rows(), [{ a: 3, note: 'one object' }]);
+  app.load('[\n {"a":1},\n {"b":2}\n]');
+  assert.deepEqual(app.rows(), [{ a: 1, b: null }, { a: null, b: 2 }]);
+});
+
+test('reports physical JSON Lines line numbers for malformed or non-object lines', () => {
+  const app = loadApp();
+  assert.throws(() => app.load('{"a":1}\n\n{"a":'), /line 3/i);
+  for (const nonObject of ['42', 'null', '[]', '"hello"', 'true']) {
+    assert.throws(() => app.load('{"a":1}\r\n' + nonObject), /line 2.*object/i);
+  }
+  assert.throws(() => app.load('not json\n{"a":1}', 'data.NDJSON'), /line 1/i);
+  app.load('{"a":1}\n{"a":2}', 'data.jsonl');
+  assert.deepEqual(app.rows(), [{ a: 1 }, { a: 2 }]);
+});
+
+test('JSON Lines normalizes missing own properties without confusing inherited keys', () => {
+  const app = loadApp();
+  app.load('{"constructor":"first","__proto__":"value"}\n{"other":1}');
+  assert.deepEqual(app.rows(), [
+    JSON.parse('{"constructor":"first","__proto__":"value","other":null}'),
+    JSON.parse('{"constructor":null,"__proto__":null,"other":1}'),
+  ]);
+});
+
 test('keeps formatted values and distinct long IDs when reading CSV or TSV', () => {
   const app = loadApp();
   const csv = 'zip,id,price,count\n00501,9007199254740992,9.50,2\n02108,9007199254740993,10.00,3';

@@ -31,6 +31,10 @@ function parseDelim(text, sep){
   return rows;
 }
 
+function isJsonLinesFile(filename){
+  return /\.(jsonl|ndjson)$/i.test(filename);
+}
+
 function detectFormat(text){
   const trimmed = text.trim();
   if(trimmed.startsWith('[') || trimmed.startsWith('{')) return 'json';
@@ -46,20 +50,42 @@ function toNum(v){
   return Number.isFinite(n) && (!Number.isInteger(n) || Number.isSafeInteger(n)) ? n : NaN;
 }
 
-function parse(text){
-  const fmt = detectFormat(text);
-  if(fmt === 'json'){
+function parseJsonRows(text, filename){
+  try{
     const obj = JSON.parse(text);
-    const arr = Array.isArray(obj) ? obj : [obj];
+    return Array.isArray(obj) ? obj : [obj];
+  }catch(err){
+    const lines = text.split(/\r\n|\r|\n/);
+    if(lines.length === 1 && !isJsonLinesFile(filename)) throw err;
+    const rows = [];
+    lines.forEach((line, i) => {
+      if(!line.trim()) return;
+      let obj;
+      try{
+        obj = JSON.parse(line);
+      }catch{
+        throw new Error(`Invalid JSON Lines at line ${i+1}: expected valid JSON.`);
+      }
+      if(!obj || typeof obj !== 'object' || Array.isArray(obj)){
+        throw new Error(`Invalid JSON Lines at line ${i+1}: expected an object.`);
+      }
+      rows.push(obj);
+    });
+    return rows;
+  }
+}
+
+function parse(text, filename = ''){
+  const fmt = isJsonLinesFile(filename) ? 'json' : detectFormat(text);
+  if(fmt === 'json'){
+    const arr = parseJsonRows(text, filename);
     const colSet = new Set();
     arr.forEach(o => Object.keys(o||{}).forEach(k => colSet.add(k)));
     if(!colSet.size) throw new Error('This file has no rows.');
     cols = [...colSet];
-    data = arr.map(o => {
-      const r = {};
-      cols.forEach(c => r[c] = o?.[c] ?? null);
-      return r;
-    });
+    data = arr.map(o => Object.fromEntries(
+      cols.map(c => [c, Object.hasOwn(o ?? {}, c) ? o[c] ?? null : null]),
+    ));
   } else {
     const rows = parseDelim(text, fmt === 'tsv' ? '\t' : ',').filter(r => r.some(x => x !== ''));
     if(!rows.length) throw new Error('This file has no rows.');
@@ -81,9 +107,9 @@ function parse(text){
   }
 }
 
-function loadFile(text){
+function loadFile(text, filename = ''){
   try{
-    parse(text);
+    parse(text, filename);
     colFilters = {};
     $('filter-input').value = '';
     sortBy = null;
@@ -101,7 +127,7 @@ $('upload-btn').onclick = $('upload-btn-2').onclick = () => $('file-input').clic
 $('file-input').onchange = async e => {
   const f = e.target.files[0]; if(!f) return;
   const text = await f.text();
-  loadFile(text);
+  loadFile(text, f.name);
 };
 $('paste-btn').onclick = () => { $('paste-input').classList.remove('hidden'); $('parse-btn').classList.remove('hidden'); };
 $('parse-btn').onclick = () => { loadFile($('paste-input').value); };
@@ -355,5 +381,5 @@ addEventListener('drop', async e => {
   e.preventDefault();
   const f = e.dataTransfer.files[0]; if(!f) return;
   const text = await f.text();
-  loadFile(text);
+  loadFile(text, f.name);
 });
