@@ -38,8 +38,23 @@ function isJsonLinesFile(filename){
 function detectFormat(text){
   const trimmed = text.trim();
   if(trimmed.startsWith('[') || trimmed.startsWith('{')) return 'json';
-  if(trimmed.indexOf('\t') > -1 && trimmed.indexOf(',') === -1) return 'tsv';
-  return 'csv';
+  // Data cells can contain either separator. Count only those outside
+  // quotes in the first non-empty record, matching parseDelim's escaping.
+  let tabs = 0, commas = 0, inQuote = false, start = 0;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(c === '"'){
+      if(inQuote && text[i+1] === '"'){ i++; continue; }
+      inQuote = !inQuote;
+    } else if(!inQuote){
+      if(c === '\r' || c === '\n'){
+        if(i > start) break;
+        start = i + 1;
+      } else if(c === '\t') tabs++;
+      else if(c === ',') commas++;
+    }
+  }
+  return tabs > commas ? 'tsv' : 'csv';
 }
 
 function toNum(v){
